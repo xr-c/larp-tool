@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.*.local
+!.env.example
+node_modules/
+.next/
+data.db
+data.db-*
+*.tsbuildinfo
+next-env.d.ts
+config/browsers.json
+history.json
