@@ -9,4 +9,5 @@ data.db-*
 *.tsbuildinfo
 next-env.d.ts
 config/browsers.json
+config/tone-guide.md
 history.json

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Star from "./Star";
+import ExportMenu from "./ExportMenu";
 import { VOICE_LABEL, type Idea } from "../types";
 
 export default function IdeaPreview({
@@ -124,10 +125,13 @@ export default function IdeaPreview({
       <div className={`card v-${idea.voice}`} style={{ marginBottom: 0 }}>
         <div className="card-head">
           <p className="eyebrow">Selected idea</p>
-          <Star
-            filled={!!idea.favorite}
-            onClick={() => onToggleFavorite(idea)}
-          />
+          <div className="row" style={{ marginTop: 0 }}>
+            <ExportMenu idea={idea} draftText={draftText} />
+            <Star
+              filled={!!idea.favorite}
+              onClick={() => onToggleFavorite(idea)}
+            />
+          </div>
         </div>
         <p className="direction" style={{ marginTop: 6 }}>
           {idea.direction}

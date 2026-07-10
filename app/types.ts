@@ -19,6 +19,8 @@ export interface Idea {
   draft: string | null;
   rejection_reason: string | null;
   favorite: number; // 0 | 1
+  created_at: string;
+  updated_at: string;
 }
 
 export const VOICE_LABEL: Record<Idea["voice"], string> = {
