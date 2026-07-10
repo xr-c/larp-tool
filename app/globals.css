@@ -593,6 +593,45 @@ textarea.draft-text {
   text-decoration: underline;
 }
 
+/* --- export dropdown --- */
+.export-menu {
+  position: relative;
+}
+
+.export-trigger {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.export-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  min-width: 170px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.export-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.export-item:hover {
+  background: var(--panel-2);
+}
+
 /* --- score ring --- */
 .score-ring {
   position: relative;

@@ -15,10 +15,13 @@ back together and finalized (or rejected).
 npm install
 cp .env.example .env
 cp config/browsers.example.json config/browsers.json
+cp config/tone-guide.example.md config/tone-guide.md
 ```
 
 Edit `.env` and set `DEEPSEEK_API_KEY`. Edit `config/browsers.json` so each enabled source
-points at a browser profile you actually use.
+points at a browser profile you actually use. Customize `config/tone-guide.md` with the voice
+the AI should use when drafting posts. Like the other local config files, your personal tone
+guide is ignored by Git; only `config/tone-guide.example.md` is committed.
 
 ## Use
 
@@ -97,5 +100,6 @@ Run daily via cron (macOS `launchd` works too):
 Runtime settings live in `.env` (copy from `.env.example`). Supported variables:
 `DEEPSEEK_API_KEY` (required), `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL`, `WINDOW_DAYS`,
 `CLAUDE_PROJECTS_DIR`, `DB_PATH`, `BROWSERS_CONFIG`, `HISTORY_PATH`, `GEN_TEMPERATURE`, and
-`TAG_TEMPERATURE`. Browser history sources live in `config/browsers.json` (see above). The fixed
-tag vocabulary is in `lib/config.ts`.
+`TAG_TEMPERATURE`. Browser history sources live in `config/browsers.json` (see above).
+The drafting voice lives in `config/tone-guide.md` (copy from
+`config/tone-guide.example.md`). The fixed tag vocabulary is in `lib/config.ts`.
