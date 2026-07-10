@@ -30,6 +30,7 @@ export function db(): Database.Database {
       source_key TEXT NOT NULL,
       generation_date TEXT NOT NULL,
       voice TEXT NOT NULL,
+      format TEXT NOT NULL DEFAULT 'long',
       tag TEXT NOT NULL,
       source_json TEXT NOT NULL,
       direction TEXT NOT NULL,
@@ -41,6 +42,7 @@ export function db(): Database.Database {
       status TEXT NOT NULL,
       question TEXT,
       user_answer TEXT,
+      draft TEXT,
       rejection_reason TEXT,
       favorite INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
@@ -57,6 +59,14 @@ export function db(): Database.Database {
   }[];
   if (!cols.some((c) => c.name === "favorite")) {
     d.exec("ALTER TABLE ideas ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0");
+  }
+  // Migration for DBs created before ideas carried a long/short format. Existing
+  // ideas were all full-length blog ideas, so they default to 'long'.
+  if (!cols.some((c) => c.name === "format")) {
+    d.exec("ALTER TABLE ideas ADD COLUMN format TEXT NOT NULL DEFAULT 'long'");
+  }
+  if (!cols.some((c) => c.name === "draft")) {
+    d.exec("ALTER TABLE ideas ADD COLUMN draft TEXT");
   }
 
   _db = d;
@@ -120,15 +130,15 @@ export function insertIdea(
   const info = db()
     .prepare(
       `INSERT INTO ideas (
-        source_key, generation_date, voice, tag, source_json, direction,
+        source_key, generation_date, voice, format, tag, source_json, direction,
         justification_support, justification_interest, evidence_strength,
         interest_score, rank_score, status, question, user_answer,
-        rejection_reason, created_at, updated_at
+        draft, rejection_reason, created_at, updated_at
       ) VALUES (
-        @source_key, @generation_date, @voice, @tag, @source_json, @direction,
+        @source_key, @generation_date, @voice, @format, @tag, @source_json, @direction,
         @justification_support, @justification_interest, @evidence_strength,
         @interest_score, @rank_score, @status, @question, @user_answer,
-        @rejection_reason, @created_at, @updated_at
+        @draft, @rejection_reason, @created_at, @updated_at
       )`
     )
     .run({ ...row, created_at: now, updated_at: now });

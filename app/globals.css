@@ -129,6 +129,16 @@ button:disabled {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
 
+.chip.format {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.chip.fmt-short {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 40%, var(--border));
+}
+
 .chip.score {
   color: var(--green);
 }
@@ -191,6 +201,19 @@ textarea {
   border-radius: 8px;
   padding: 10px;
   margin-top: 8px;
+}
+
+textarea.draft-text {
+  min-height: 320px;
+  line-height: 1.5;
+}
+
+.draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .row {

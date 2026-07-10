@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Star from "./Star";
 import { VOICE_LABEL, type Idea } from "../types";
 
@@ -14,8 +14,15 @@ export default function IdeaPreview({
   onToggleFavorite: (idea: Idea) => void;
 }) {
   const [answer, setAnswer] = useState("");
+  const [draftText, setDraftText] = useState("");
+  const [draftLength, setDraftLength] = useState<"single" | "three">("single");
   const [busy, setBusy] = useState(false);
+  const [drafting, setDrafting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraftText(idea?.draft ?? "");
+  }, [idea?.id]);
 
   if (!idea) {
     return (
@@ -70,7 +77,47 @@ export default function IdeaPreview({
     }
   };
 
+  const generateDraft = async () => {
+    setDrafting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: idea.id, length: draftLength }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "failed");
+      onChange(data.idea as Idea);
+      setDraftText((data.idea as Idea).draft ?? "");
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const saveDraft = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/idea/${idea.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draft: draftText }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "failed");
+      onChange(data.idea as Idea);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const needsInput = idea.status === "needs_input";
+  const hasDraft = !!idea.draft || !!draftText;
 
   return (
     <aside className="preview">
@@ -150,6 +197,69 @@ export default function IdeaPreview({
                 Dismiss
               </button>
             </div>
+          </div>
+        )}
+
+        {idea.format === "short" && (
+          <div className="section">
+            <div className="draft-head">
+              <div className="label">LinkedIn draft</div>
+            </div>
+            {!hasDraft ? (
+              <button
+                className="primary"
+                onClick={generateDraft}
+                disabled={busy || drafting}
+              >
+                {drafting ? "Drafting…" : "Generate LinkedIn draft"}
+              </button>
+            ) : (
+              <>
+                <textarea
+                  className="draft-text"
+                  value={draftText}
+                  onChange={(e) => setDraftText(e.target.value)}
+                  disabled={busy || drafting}
+                />
+                <div>
+                  <span className="viewtoggle">
+                    {(
+                      [
+                        ["single", "1 paragraph"],
+                        ["three", "3 paragraphs"],
+                      ] as const
+                    ).map(([val, lbl]) => (
+                      <button
+                        key={val}
+                        className={draftLength === val ? "active" : ""}
+                        onClick={() => setDraftLength(val)}
+                        disabled={busy || drafting}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </span>
+                </div>
+                <div className="row">
+                  <button
+                    className="primary"
+                    onClick={saveDraft}
+                    disabled={busy || drafting}
+                  >
+                    Save
+                  </button>
+                  <button onClick={generateDraft} disabled={busy || drafting}>
+                    {drafting ? "Drafting…" : "Regenerate"}
+                  </button>
+                  <button
+                    onClick={() => navigator.clipboard.writeText(draftText)}
+                    disabled={busy || drafting || !draftText}
+                  >
+                    Copy
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 

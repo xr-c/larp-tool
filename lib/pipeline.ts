@@ -1,7 +1,7 @@
 import { extractAllSources } from "./extract";
 import { tagSources } from "./tag";
 import { clusterByTag } from "./cluster";
-import { generateIdeasForTheme } from "./generate";
+import { generateIdeasForTheme, generateShortIdeasForTheme } from "./generate";
 import { evidenceStrength, rankScore } from "./rank";
 import { llmCallCount } from "./deepseek";
 import {
@@ -45,9 +45,15 @@ export async function runDailyPipeline(): Promise<RunReport> {
 
   let ideasCreated = 0;
   for (const theme of fresh) {
+    // Two grounded formats per theme: full-length blog ideas and short,
+    // casual LinkedIn ideas. They use distinct prompts (see lib/generate.ts).
     let generated;
     try {
-      generated = await generateIdeasForTheme(theme);
+      const [long, short] = await Promise.all([
+        generateIdeasForTheme(theme),
+        generateShortIdeasForTheme(theme),
+      ]);
+      generated = [...long, ...short];
     } catch (err) {
       errors.push(`theme ${theme.tag} (${theme.sourceKey}): ${String(err)}`);
       continue;
@@ -64,6 +70,7 @@ export async function runDailyPipeline(): Promise<RunReport> {
         source_key: theme.sourceKey,
         generation_date: date,
         voice: idea.voice,
+        format: idea.format,
         tag: theme.tag,
         source_json: JSON.stringify(idea.source),
         direction: idea.direction,
@@ -75,6 +82,7 @@ export async function runDailyPipeline(): Promise<RunReport> {
         status: idea.needs_input ? "needs_input" : "ready",
         question: idea.question,
         user_answer: null,
+        draft: null,
         rejection_reason: null,
       });
       ideasCreated++;

@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 const ALLOWED: IdeaStatus[] = ["ready", "finalized", "rejected"];
 
 // PATCH /api/idea/:id — either { favorite: boolean } to toggle saved, or
-// { status, rejection_reason? } for manual finalize / reject.
+// { draft } to save an edited draft, or { status, rejection_reason? } for
+// manual finalize / reject.
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -24,6 +25,7 @@ export async function PATCH(
     status?: IdeaStatus;
     rejection_reason?: string;
     favorite?: boolean;
+    draft?: string;
   };
   try {
     body = await req.json();
@@ -33,6 +35,15 @@ export async function PATCH(
 
   if (typeof body.favorite === "boolean") {
     setFavorite(id, body.favorite);
+    const updated = getIdea(id)!;
+    return NextResponse.json({
+      ok: true,
+      idea: { ...updated, source: JSON.parse(updated.source_json) },
+    });
+  }
+
+  if (typeof body.draft === "string") {
+    updateIdea(id, { draft: body.draft });
     const updated = getIdea(id)!;
     return NextResponse.json({
       ok: true,
