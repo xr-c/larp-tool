@@ -1,7 +1,7 @@
 "use client";
 
 import Star from "./Star";
-import { VOICE_LABEL, type Idea } from "../types";
+import { FORMAT_LABEL, VOICE_LABEL, type Idea } from "../types";
 
 export default function IdeaRow({
   idea,
@@ -35,6 +35,9 @@ export default function IdeaRow({
           <div style={{ minWidth: 0 }}>
             <div className="tags">
               <span className="chip voice">{VOICE_LABEL[idea.voice]}</span>
+              <span className={`chip format fmt-${idea.format}`}>
+                {FORMAT_LABEL[idea.format]}
+              </span>
               <span className="chip">#{idea.tag}</span>
               {idea.status === "needs_input" && (
                 <span className="chip needs">needs input</span>
@@ -42,6 +45,7 @@ export default function IdeaRow({
               {idea.status === "finalized" && (
                 <span className="chip score">✓ finalized</span>
               )}
+              {idea.draft && <span className="chip score">✎ draft</span>}
               {idea.status === "rejected" && (
                 <span className="chip">dismissed</span>
               )}

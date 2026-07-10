@@ -30,11 +30,19 @@ export type Voice =
   | "professional"
   | "indie";
 
+/**
+ * How much the idea is meant to become:
+ * - "long": a full-length blog post — a developed narrative/argument.
+ * - "short": a casual LinkedIn post — one sharp angle, punchy, stands alone.
+ */
+export type PostFormat = "long" | "short";
+
 export type IdeaStatus = "ready" | "needs_input" | "finalized" | "rejected";
 
 /** What the LLM returns per idea. */
 export interface GeneratedIdea {
   voice: Voice;
+  format: PostFormat;
   source: string[]; // specific activities cited
   direction: string;
   justification_support: string;
@@ -50,6 +58,7 @@ export interface IdeaRow {
   source_key: string;
   generation_date: string; // YYYY-MM-DD
   voice: Voice;
+  format: PostFormat;
   tag: string;
   source_json: string; // JSON string[] of cited activities
   direction: string;
@@ -61,6 +70,7 @@ export interface IdeaRow {
   status: IdeaStatus;
   question: string | null;
   user_answer: string | null;
+  draft: string | null;
   rejection_reason: string | null;
   favorite: number; // 0 | 1
   created_at: string;

@@ -4,7 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import IdeaRow from "./components/IdeaRow";
 import IdeaPreview from "./components/IdeaPreview";
 import RankView from "./components/RankView";
-import { VOICES, VOICE_LABEL, type Idea, type VoiceFilter } from "./types";
+import {
+  FORMAT_LABEL,
+  VOICES,
+  VOICE_LABEL,
+  type FormatFilter,
+  type Idea,
+  type VoiceFilter,
+} from "./types";
 
 type View = "cards" | "rank";
 
@@ -15,6 +22,7 @@ export default function Home() {
   const [archived, setArchived] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
   const [voice, setVoice] = useState<VoiceFilter>("all");
+  const [format, setFormat] = useState<FormatFilter>("all");
   const [view, setView] = useState<View>("cards");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,6 +82,12 @@ export default function Home() {
     }
   };
 
+  // Voice counts are scoped to the active format so the numbers match the list.
+  const byFormat = useMemo(
+    () => (format === "all" ? ideas : ideas.filter((i) => i.format === format)),
+    [ideas, format]
+  );
+
   const counts = useMemo(() => {
     const c: Record<VoiceFilter, number> = {
       all: 0,
@@ -82,16 +96,26 @@ export default function Home() {
       professional: 0,
       indie: 0,
     };
-    for (const i of ideas) {
+    for (const i of byFormat) {
       c.all++;
       c[i.voice]++;
+    }
+    return c;
+  }, [byFormat]);
+
+  const formatCounts = useMemo(() => {
+    const c: Record<FormatFilter, number> = { all: 0, long: 0, short: 0 };
+    for (const i of ideas) {
+      c.all++;
+      c[i.format]++;
     }
     return c;
   }, [ideas]);
 
   const filtered = useMemo(
-    () => (voice === "all" ? ideas : ideas.filter((i) => i.voice === voice)),
-    [ideas, voice]
+    () =>
+      voice === "all" ? byFormat : byFormat.filter((i) => i.voice === voice),
+    [byFormat, voice]
   );
 
   const selected = useMemo(
@@ -231,6 +255,19 @@ export default function Home() {
             {savedOnly && <span>★ {savedCount} saved</span>}
             <span>
               {filtered.length}/{ideas.length}
+            </span>
+            <span className="viewtoggle">
+              {(["all", "long", "short"] as FormatFilter[]).map((f) => (
+                <button
+                  key={f}
+                  className={format === f ? "active" : ""}
+                  onClick={() => setFormat(f)}
+                  disabled={f !== "all" && formatCounts[f] === 0}
+                >
+                  {f === "all" ? "All" : FORMAT_LABEL[f]}
+                  <span className="count">{formatCounts[f]}</span>
+                </button>
+              ))}
             </span>
             <span className="viewtoggle">
               {(["cards", "rank"] as View[]).map((v) => (

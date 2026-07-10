@@ -4,6 +4,7 @@ export interface Idea {
   source_key: string;
   generation_date: string;
   voice: "opinion" | "technical" | "professional" | "indie";
+  format: "long" | "short";
   tag: string;
   source: string[];
   direction: string;
@@ -15,6 +16,7 @@ export interface Idea {
   status: "ready" | "needs_input" | "finalized" | "rejected";
   question: string | null;
   user_answer: string | null;
+  draft: string | null;
   rejection_reason: string | null;
   favorite: number; // 0 | 1
 }
@@ -34,3 +36,10 @@ export const VOICES: Idea["voice"][] = [
 ];
 
 export type VoiceFilter = "all" | Idea["voice"];
+
+export const FORMAT_LABEL: Record<Idea["format"], string> = {
+  long: "Blog",
+  short: "LinkedIn",
+};
+
+export type FormatFilter = "all" | Idea["format"];
